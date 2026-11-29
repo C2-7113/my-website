@@ -1,9 +1,22 @@
 /* ==========================================================================
    Fait Maison — 料理の記録
-   data/dishes.js の内容から、ページ全体を組み立てて動かす
+   data/dishes.json の内容から、ページ全体を組み立てて動かす
+   （dishes.json は、投稿ページ post.html から書き足される）
    ========================================================================== */
-(() => {
+(async () => {
   'use strict';
+
+  async function loadDishes() {
+    try {
+      const res = await fetch('data/dishes.json', { cache: 'no-cache' }); // 投稿がすぐ反映されるよう、毎回新しいか確かめる
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const list = await res.json();
+      return Array.isArray(list) ? list : [];
+    } catch (err) {
+      console.error('料理データを読み込めませんでした', err);
+      return [];
+    }
+  }
 
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -98,7 +111,11 @@
   }
 
   /* ---------- データの整形 ---------- */
-  const dishes = (window.DISHES || [])
+  // データの中身はそのままページに埋め込まず、決まった形のものだけを通す
+  const safePhoto = (p) => (typeof p === 'string' && /^photos\/[\w\-./]+\.(jpe?g|png|webp)$/i.test(p) && !p.includes('..') ? p : '');
+  const safePos = (f) => (typeof f === 'string' && /^\d{1,3}% \d{1,3}%$/.test(f) ? f : '50% 50%');
+
+  const dishes = (await loadDishes())
     .filter((d) => d && d.name && /^\d{4}-\d{2}-\d{2}$/.test(d.date || ''))
     .sort((a, b) => b.date.localeCompare(a.date) || String(b.photo || '').localeCompare(String(a.photo || '')))
     .map((d, i, arr) => {
@@ -112,9 +129,10 @@
         wd: WD[new Date(y, m - 1, day).getDay()],
         theme: THEMES[(no - 1) % THEMES.length],
         mask: MASKS[(no - 1) % MASKS.length],
-        src: d.photo || placeholder(no, true),
-        plateSrc: d.photo || placeholder(no, false),
-        pos: d.focus || '50% 50%',
+        photo: safePhoto(d.photo),
+        src: safePhoto(d.photo) || placeholder(no, true),
+        plateSrc: safePhoto(d.photo) || placeholder(no, false),
+        pos: safePos(d.focus),
       };
     });
   const total = dishes.length;

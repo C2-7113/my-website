@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- 読み込み・送信してよい相手を、自分のサイト・GitHub・文字の配信元だけに限る -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#15120f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fait Maison 投稿">
+  <title>投稿 — Fait Maison</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Shippori+Mincho+B1:wght@500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/post.css?v=2">
+</head>
+<body>
+  <div class="awning" aria-hidden="true"></div>
+
+  <header class="head">
+    <a class="head__logo" href="./">Fait Maison</a>
+    <button class="textbtn" id="openSetup" type="button">設定</button>
+  </header>
+
+  <main class="wrap">
+    <!-- はじめての設定（鍵の登録）。済んでいれば隠れる -->
+    <section class="card" id="setup" hidden>
+      <h2 class="card__title">はじめての設定</h2>
+      <p class="note">このスマホから投稿できるように、GitHub の鍵（アクセストークン）を一度だけ登録します。鍵はこの端末の中にだけ保存され、サイトには載りません。</p>
+      <label class="field"><span>GitHub のユーザー名</span><input id="cfgOwner" type="text" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+      <label class="field"><span>保管場所（リポジトリ）の名前</span><input id="cfgRepo" type="text" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+      <label class="field"><span>ブランチ</span><input id="cfgBranch" type="text" value="main" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+      <label class="field"><span>鍵（アクセストークン）</span><input id="cfgToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+      <div class="row">
+        <button class="btn" id="saveSetup" type="button">保存する</button>
+        <button class="textbtn" id="clearSetup" type="button">この端末から鍵を消す</button>
+      </div>
+      <p class="status" id="setupStatus" role="status"></p>
+    </section>
+
+    <!-- 投稿 -->
+    <form class="card" id="form" novalidate>
+      <h1 class="card__title">今日の一皿</h1>
+
+      <label class="photo" id="photoBox">
+        <input id="file" type="file" accept="image/*" hidden>
+        <span class="photo__hint" id="photoHint">写真をえらぶ</span>
+        <img class="photo__img" id="preview" alt="" hidden>
+        <i class="photo__dot" id="focusDot" hidden></i>
+      </label>
+      <div class="focus" id="focusRow" hidden>
+        <span class="focus__round"><img id="roundPreview" alt=""></span>
+        <p class="note">写真をタップすると、丸く切り抜くときの中心を決められます。<br><button class="textbtn" id="changePhoto" type="button">写真をえらび直す</button></p>
+      </div>
+
+      <label class="field"><span>料理名</span><input id="name" type="text" maxlength="40" enterkeyhint="done" placeholder="鶏肉のトマト煮込み"></label>
+      <label class="field"><span>日付</span><input id="date" type="date"></label>
+      <p class="note" id="dateNote" role="status" hidden></p>
+
+      <button class="btn btn--main" id="submit" type="submit">投稿する</button>
+      <p class="status" id="status" role="status"></p>
+    </form>
+
+    <!-- 最近の投稿（直す・消す） -->
+    <section class="card" id="recent">
+      <h2 class="card__title">最近の投稿</h2>
+      <ul class="list" id="list"></ul>
+      <p class="status" id="listStatus" role="status"></p>
+    </section>
+  </main>
+
+  <script src="js/post.js?v=3"></script>
+</body>
+</html>

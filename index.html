@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 読み込んでよい相手を、自分のサイトと文字の配信元だけに限る -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Fait Maison — Table pour deux</title>
   <meta name="description" content="つくった料理を、写真と名前と日付だけで残していく記録。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Shippori+Mincho+B1:wght@500;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=19">
+  <link rel="stylesheet" href="css/style.css?v=23">
 </head>
 <body>
 
@@ -133,7 +135,7 @@
     <div class="footer__row">
       <a class="btn" href="#" id="instaLink">Instagram ↗</a>
       <a class="btn" href="#top">Back to top ↑</a>
-      <small class="label">© 2026 Fait Maison</small>
+      <small class="label"><a class="footer__secret" href="post.html">© 2026 Fait Maison</a></small>
     </div>
   </footer>
 
@@ -161,7 +163,6 @@
   <div class="cursor" aria-hidden="true"><span id="cursorLabel"></span></div>
   <div class="peek" aria-hidden="true"><span class="peek__in"><img id="peekImg" alt=""></span></div>
 
-  <script src="data/dishes.js?v=19"></script>
-  <script src="js/main.js?v=19"></script>
+  <script src="js/main.js?v=23"></script>
 </body>
 </html>
