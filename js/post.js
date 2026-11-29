@@ -58,6 +58,8 @@
   async function api(path, opts = {}) {
     const res = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}${path ? `/${path}` : ''}`, {
       ...opts,
+      // GitHub の返事はブラウザが1分ほど覚えてしまう。覚えた古い内容をもとに書き込むと食い違うので、毎回取り直す
+      cache: 'no-store',
       headers: {
         Accept: 'application/vnd.github+json',
         Authorization: `Bearer ${cfg.token}`,
@@ -88,13 +90,16 @@
       body: JSON.stringify({ message, content: textToB64(serialize(list)), sha, branch: cfg.branch }),
     });
   }
-  // 一覧を読み、変更して書き戻す。ふたりが同時に投稿して食い違ったら、読み直してやり直す
+  // 一覧を読み、変更して書き戻す。ふたりが同時に投稿して食い違ったら、少し待って読み直し、やり直す
   async function updateList(change, message) {
     for (let attempt = 0; ; attempt++) {
       const { list, sha } = await readList();
       const next = change(list);
       try { await writeList(next, sha, message); return next; }
-      catch (err) { if ((err.status === 409 || err.status === 422) && attempt < 2) continue; throw err; }
+      catch (err) {
+        if ((err.status !== 409 && err.status !== 422) || attempt >= 2) throw err;
+        await new Promise((resolve) => setTimeout(resolve, 800 * (attempt + 1)));
+      }
     }
   }
   async function putPhoto(path, blob, message) {
@@ -116,6 +121,7 @@
     if (err && err.status === 401) return '鍵が正しくないか、期限が切れています。「設定」から登録し直してください。';
     if (err && err.status === 403) return '鍵に書き込みの権限がありません。鍵の権限（Contents: Read and write）を確かめてください。';
     if (err && err.status === 404) return '保管場所が見つかりません。ユーザー名・リポジトリ名と、鍵の対象を確かめてください。';
+    if (err && err.status === 409) return 'ほかの変更と重なりました。1分ほど待って、もう一度ためしてください。';
     if (err instanceof TypeError) return '通信できませんでした。電波のよい場所で、もう一度ためしてください。';
     return `うまくいきませんでした（${(err && err.message) || '原因不明'}）`;
   }

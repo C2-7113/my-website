@@ -5,20 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- 読み込んでよい相手を、自分のサイトと文字の配信元だけに限る -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
-  <title>Fait Maison — Table pour deux</title>
+  <title>Itadakimasu — Fait Maison</title>
   <meta name="description" content="つくった料理を、写真と名前と日付だけで残していく記録。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Shippori+Mincho+B1:wght@500;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=23">
+  <link rel="stylesheet" href="css/style.css?v=30">
 </head>
 <body>
 
   <nav class="nav is-awning" aria-label="メインメニュー">
-    <a class="nav__logo" href="#top">Fait Maison</a>
+    <a class="nav__logo" href="#top">Itadakimasu</a>
     <span class="nav__links">
       <a href="#archive">Archive</a>
-      <a href="#index">Index</a>
     </span>
   </nav>
 
@@ -39,12 +38,11 @@
         <span class="sign__img"><img id="heroImg" alt=""></span>
       </button>
 
-      <!-- 金文字の店名 -->
-      <h1 class="hero__title" aria-label="Fait Maison">
-        <span class="line line--1" data-split>Fait</span>
-        <span class="line line--2" data-split>Maison</span>
+      <!-- 金文字のあいさつ：上が「いただきます」、いちばん下が「ごちそうさま」 -->
+      <h1 class="hero__title" aria-label="Itadakimasu">
+        <span class="line line--1" data-split>Itadakimasu.</span>
       </h1>
-      <p class="label hero__tag">Table pour deux</p>
+      <p class="label hero__tag">Fait Maison</p>
 
       <div class="hero__foot">
         <p class="hero__count"><b id="heroCount">000</b><span class="label">plates</span></p>
@@ -116,15 +114,6 @@
         <div class="archive__track" id="archiveTrack"></div>
       </div>
     </section>
-
-    <!-- ===== INDEX ===== -->
-    <section class="index" id="index">
-      <div class="index__head">
-        <h2 class="index__title line" data-split>Index</h2>
-        <p class="label index__label">[ <span id="indexCount">000</span> plates ]</p>
-      </div>
-      <ul class="index__list" id="indexList"></ul>
-    </section>
   </main>
 
   <!-- ===== FOOTER ===== -->
@@ -135,7 +124,7 @@
     <div class="footer__row">
       <a class="btn" href="#" id="instaLink">Instagram ↗</a>
       <a class="btn" href="#top">Back to top ↑</a>
-      <small class="label"><a class="footer__secret" href="post.html">© 2026 Fait Maison</a></small>
+      <small class="label"><a class="footer__secret" href="post.html">© 2026 Itadakimasu</a></small>
     </div>
   </footer>
 
@@ -153,6 +142,7 @@
       </div>
     </div>
     <button class="modal__close label" id="modalClose" type="button">Close ✕</button>
+    <button class="modal__share label" id="modalShare" type="button" aria-label="この一皿のポスターを Instagram などで共有する">Instagram ↗</button>
     <div class="modal__nav label">
       <button type="button" id="modalPrev" aria-label="新しい皿へ">←</button>
       <span id="modalPos"></span>
@@ -161,8 +151,7 @@
   </div>
 
   <div class="cursor" aria-hidden="true"><span id="cursorLabel"></span></div>
-  <div class="peek" aria-hidden="true"><span class="peek__in"><img id="peekImg" alt=""></span></div>
 
-  <script src="js/main.js?v=23"></script>
+  <script src="js/main.js?v=28"></script>
 </body>
 </html>

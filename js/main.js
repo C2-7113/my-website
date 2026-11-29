@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Fait Maison — 料理の記録
+   Itadakimasu — 料理の記録
    data/dishes.json の内容から、ページ全体を組み立てて動かす
    （dishes.json は、投稿ページ post.html から書き足される）
    ========================================================================== */
@@ -154,8 +154,8 @@
   // 料理名を「言葉のかたまり」で折り返す（「ピ／ザ」のように語の途中で切れないように）
   const segmenter = (typeof Intl !== 'undefined' && Intl.Segmenter) ? new Intl.Segmenter('ja', { granularity: 'word' }) : null;
   const PARTICLE = /^(の|と|を|に|は|が|で|も|や|へ|風|入り|のせ|添え|炒め|煮|焼き|揚げ|和え|漬け|蒸し|丼)$/;
-  function phrase(name) {
-    if (!segmenter) return esc(name);
+  function phraseParts(name) {
+    if (!segmenter) return [...name];
     const parts = [];
     for (const { segment } of segmenter.segment(name)) {
       const prev = parts.length ? parts[parts.length - 1] : '';
@@ -168,8 +168,9 @@
       if (glue) parts[parts.length - 1] += segment;
       else parts.push(segment);
     }
-    return parts.map((t) => `<span class="ph">${esc(t)}</span>`).join('');
+    return parts;
   }
+  const phrase = (name) => (segmenter ? phraseParts(name).map((t) => `<span class="ph">${esc(t)}</span>`).join('') : esc(name));
   function nameSize(name, sizes) {
     const l = [...name].length;
     return l <= 4 ? sizes[0] : l <= 6 ? sizes[1] : l <= 9 ? sizes[2] : l <= 12 ? sizes[3] : sizes[4];
@@ -181,7 +182,7 @@
     return `<button class="poster" type="button" data-open="${d.i}" data-cursor="View" aria-label="${esc(d.name)} ${d.dateStr}"
       style="--bg:${t.bg};--fg:${t.fg};--fs:${nameSize(d.name, [20, 16.5, 13.5, 11.5, 10])}cqw">
       <span class="poster__in">
-        <span class="poster__top"><span>Fait Maison</span><span>№ ${d.noStr}</span></span>
+        <span class="poster__top"><span>Itadakimasu</span><span>№ ${d.noStr}</span></span>
         <span class="poster__name">${phrase(d.name)}</span>
         <span class="poster__photo ${d.mask}"><img src="${d.src}" alt="" loading="lazy" style="object-position:${d.pos}"></span>
         <span class="poster__bottom"><span>${d.dateStr}</span><span>${d.wd}</span></span>
@@ -211,22 +212,10 @@
   const year = $('#archiveYear');
   const TILT = [-3, 2, -1.5, 3, -2.5, 1.5, 2.5, -2];
   const DY = [-2, 3, -4, 1, 4, -1, 2, -3];
-  track.innerHTML = dishes.map((d, i) => `<div class="archive__item" style="--dy:${DY[i % DY.length]}vh"><div style="--r:${TILT[i % TILT.length]}deg">${posterHTML(d)}</div></div>`).join('')
-    + '<a class="archive__end" href="#index">View<br>all ↓</a>';
+  track.innerHTML = dishes.map((d, i) => `<div class="archive__item" style="--dy:${DY[i % DY.length]}vh"><div style="--r:${TILT[i % TILT.length]}deg">${posterHTML(d)}</div></div>`).join('');
   const years = [...new Set(dishes.map((d) => d.y))];
   year.textContent = years.length > 1 ? `${years[years.length - 1]}—${String(years[0]).slice(2)}` : String(years[0]);
   $('#archiveCount').textContent = total;
-
-  // INDEX
-  const list = $('#indexList');
-  $('#indexCount').textContent = pad(total, 3);
-  list.innerHTML = dishes.map((d) => `<li class="row"><button class="row__btn" type="button" data-open="${d.i}" style="--bg:${d.theme.bg};--fg:${d.theme.fg}">
-      <span class="row__no">${d.noStr}</span>
-      <span class="row__thumb"><img src="${d.src}" alt="" loading="lazy" style="object-position:${d.pos}"></span>
-      <span class="row__name">${phrase(d.name)}</span>
-      <span class="row__date">${d.dateStr}</span>
-      <span class="row__arrow">→</span>
-    </button></li>`).join('');
 
   // 文字分割
   $$('[data-split]').forEach((el) => split(el));
@@ -243,11 +232,7 @@
       io.unobserve(el);
     });
   }, { threshold: 0.2 });
-  $$('.reveal, .index .line, .footer .line').forEach((el) => io.observe(el));
-  const rowIO = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); rowIO.unobserve(e.target); } });
-  }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
-  $$('.row').forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 60}ms`; rowIO.observe(el); });
+  $$('.reveal, .footer .line').forEach((el) => io.observe(el));
 
   // 最初の登場（フォントの読み込みを待つ。遅ければ先に始める）
   const start = () => {
@@ -264,11 +249,12 @@
      ========================================================================== */
   let vw = innerWidth, vh = innerHeight;
   let archiveMax = 0;
-  // スマホでは、縦スクロールを横の動きに変えるのをやめて、指で横にスワイプする形にする
-  const swipeMQ = matchMedia('(max-width: 760px)');
+  // スマホが主役：ポスターを上から下へ流して見る（縦のフィード）。
+  // 広い画面のときだけ、縦スクロールを横の動きに変える
+  const feedMQ = matchMedia('(max-width: 760px)');
   function layout() {
     vw = innerWidth; vh = innerHeight;
-    if (swipeMQ.matches) {
+    if (feedMQ.matches) {
       archiveMax = 0;
       archive.style.height = '';
       track.style.transform = '';
@@ -288,11 +274,12 @@
   const dog = $('#dog');
   let dogW = 0, dogMin = 0, dogMax = 0, dogX = 0, dogGoal = 0, dogDir = 1, dogWalking = false, dogReady = false, dogRest = 0;
   function placeDog() { dog.style.transform = `translate3d(${dogX.toFixed(1)}px,0,0) scaleX(${dogDir})`; }
-  track.addEventListener('scroll', () => {
-    const max = track.scrollWidth - track.clientWidth;
-    archive.style.setProperty('--p', (max > 0 ? track.scrollLeft / max : 0).toFixed(4));
-    year.style.setProperty('--x', `${(-track.scrollLeft * 0.12).toFixed(1)}px`);
-  }, { passive: true });
+  // フィードでは、ポスターが画面に入ってきたところで、下からふわっと出す
+  const itemIO = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); itemIO.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  $$('.archive__item').forEach((el) => itemIO.observe(el));
+  let feedShown = '';
   addEventListener('resize', layout);
   addEventListener('load', layout);
   layout();
@@ -302,18 +289,15 @@
   const navZones = [
     { el: $('.hero'), color: () => 'var(--bone)' },
     { el: archive, color: () => 'var(--ink)' },
-    { el: $('.index'), color: () => 'var(--bone)' },
     { el: $('.footer'), color: () => 'var(--bone)' },
   ];
   const cursor = $('.cursor');
   const cursorLabel = $('#cursorLabel');
-  const peek = $('.peek');
-  const peekImg = $('#peekImg');
 
   let sy = scrollY, lastY = sy, vel = 0;
   let mx = 0, my = 0, smx = 0, smy = 0;          // マウス位置（-0.5〜0.5）
   let pointerSeen = false;
-  let px = vw / 2, py = vh / 2, cx = px, cy = py, kx = px, ky = py, krot = 0;
+  let px = vw / 2, py = vh / 2, cx = px, cy = py;
   let archiveX = 0;
 
   addEventListener('pointermove', (e) => {
@@ -363,9 +347,14 @@
     if (sy < 120 || vel < -1.5) nav.classList.remove('is-hidden');
     else if (vel > 1.5) nav.classList.add('is-hidden');
 
-    // ARCHIVE：縦スクロールを横の動きに変える
+    // ARCHIVE
     const aTop = archive.offsetTop;
-    if (!swipeMQ.matches && sy > aTop - vh && sy < aTop + archive.offsetHeight) {
+    if (feedMQ.matches) {
+      // スマホ：下へ読み進めた分だけ、背景の縞に左から色が入る
+      const p = clamp((sy - aTop) / Math.max(1, archive.offsetHeight - vh), 0, 1).toFixed(3);
+      if (p !== feedShown) { feedShown = p; archive.style.setProperty('--p', p); }
+    } else if (sy > aTop - vh && sy < aTop + archive.offsetHeight) {
+      // 広い画面：縦スクロールを横の動きに変える
       const p = archiveMax ? clamp((sy - aTop) / archiveMax, 0, 1) : 0;
       archiveX += (-p * archiveMax - archiveX) * (reduce ? 1 : 0.12);
       track.style.transform = `translate3d(${archiveX.toFixed(1)}px,-50%,0) skewX(${clamp(-vel * 0.12, -5, 5).toFixed(2)}deg)`;
@@ -377,10 +366,6 @@
     if (fine) {
       cx += (px - cx) * 0.2; cy += (py - cy) * 0.2;
       cursor.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`;
-      const dx = px - kx;
-      kx += dx * 0.14; ky += (py - ky) * 0.14;
-      krot += (clamp(dx * 0.25, -18, 18) - krot) * 0.1;
-      peek.style.transform = `translate3d(${kx.toFixed(1)}px,${ky.toFixed(1)}px,0) rotate(${krot.toFixed(2)}deg)`;
     }
     requestAnimationFrame(frame);
   }
@@ -391,9 +376,6 @@
       const t = e.target.closest('[data-cursor]');
       cursor.classList.toggle('is-on', !!t);
       if (t) cursorLabel.textContent = t.dataset.cursor;
-      const row = e.target.closest('.row__btn');
-      peek.classList.toggle('is-on', !!row);
-      if (row) { const pd = dishes[+row.dataset.open]; peekImg.src = pd.src; peekImg.style.objectPosition = pd.pos; }
     });
   }
 
@@ -424,6 +406,7 @@
     modalContent.classList.remove('is-shown');
     void modalContent.offsetWidth;
     modalContent.classList.add('is-shown');
+    prepareShare(i);
   }
   function openModal(i, x, y) {
     opener = document.activeElement;
@@ -433,7 +416,7 @@
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
     document.documentElement.classList.add('is-locked');
-    cursor.classList.remove('is-on'); peek.classList.remove('is-on');
+    cursor.classList.remove('is-on');
     $('#modalClose').focus({ preventScroll: true });
   }
   function closeModal() {
@@ -470,5 +453,216 @@
     if (e.key === 'Escape') closeModal();
     if (e.key === 'ArrowLeft' && current > 0) renderModal(current - 1);
     if (e.key === 'ArrowRight' && current < total - 1) renderModal(current + 1);
+  });
+
+  /* ==========================================================================
+     共有：ポスターを1枚の画像にして、スマホの共有メニュー（Instagram など）へ渡す
+     共有メニューの無い端末では、画像として保存する
+     ========================================================================== */
+  const SHARE_W = 1080, SHARE_H = 1350; // Instagram の縦長（4:5）
+  const POSTER_W = 840;                 // 画像の中でのポスターの幅
+  // 背景の縞：css の --stripes（色付きの縞）と同じ並び（[右端の位置 %, 色の名前]）
+  const STRIPES = [[7, 'navy'], [8.5, 'bone'], [15, 'terracotta'], [18, 'gold'], [27, 'forest'], [30, 'salmon'], [38, 'oxblood'], [39.5, 'bone'], [44, 'sky'], [52, 'ochre'],
+    [54, 'ink'], [61, 'olive'], [64, 'terracotta'], [66, 'bone'], [76, 'navy'], [79, 'gold'], [84, 'pink'], [92, 'forest'], [95, 'salmon'], [100, 'oxblood']];
+  const FONT = {
+    jp: '"Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif',
+    serif: '"Instrument Serif", "Shippori Mincho B1", "Hiragino Mincho ProN", serif',
+    mono: '"DM Mono", ui-monospace, "SFMono-Regular", Menlo, "Shippori Mincho B1", monospace',
+  };
+  const rootStyle = getComputedStyle(document.documentElement);
+  const cssColor = (v) => { const m = /^var\((--[\w-]+)\)$/.exec(v); return m ? rootStyle.getPropertyValue(m[1]).trim() : v; };
+
+  // 写真の切り抜きの形（css の .m-d などと同じ形になる角の丸み：左上・右上・右下・左下）
+  function maskRadii(mask, w, h, u) {
+    const half = Math.min(w, h) / 2;
+    if (mask === 'm-d') { const r = Math.min(w, h / 2); return [0, r, r, 0]; }
+    if (mask === 'm-arch') { const r = Math.min(w / 2, h); return [r, r, 0, 0]; }
+    if (mask === 'm-leaf') { const r = Math.min(45 * u, w, h); return [0, r, 0, r]; }
+    if (mask === 'm-drop') return [half, half, half, 0];
+    return [half, half, half, half];
+  }
+  function roundedPath(ctx, x, y, w, h, [tl, tr, br, bl]) {
+    ctx.beginPath();
+    ctx.moveTo(x + tl, y);
+    ctx.arcTo(x + w, y, x + w, y + h, tr);
+    ctx.arcTo(x + w, y + h, x, y + h, br);
+    ctx.arcTo(x, y + h, x, y, bl);
+    ctx.arcTo(x, y, x + w, y, tl);
+    ctx.closePath();
+  }
+  // 料理名を、言葉のかたまりを保ったまま、行の長さがそろうように折り返す
+  function wrapName(ctx, name, maxW) {
+    const parts = phraseParts(name);
+    const width = (a, b) => ctx.measureText(parts.slice(a, b).join('')).width;
+    let lines = 1;
+    for (let a = 0, b = 1; b <= parts.length; b++) { if (b - a > 1 && width(a, b) > maxW) { lines++; a = b - 1; } }
+    let best = null;
+    (function tryBreaks(from, left, cuts, widest) {
+      if (left === 1) {
+        const w = Math.max(widest, width(from, parts.length));
+        if (!best || w < best.w) best = { w, cuts: [...cuts, parts.length] };
+        return;
+      }
+      for (let to = from + 1; to <= parts.length - (left - 1); to++) tryBreaks(to, left - 1, [...cuts, to], Math.max(widest, width(from, to)));
+    })(0, lines, [], 0);
+    return best.cuts.map((to, k) => parts.slice(k ? best.cuts[k - 1] : 0, to).join(''));
+  }
+
+  async function drawPoster(d) {
+    const u = POSTER_W / 100;                 // css の 1cqw にあたる長さ
+    const PH = POSTER_W * 4.2 / 3;
+    const pad = 6 * u, inner = POSTER_W - pad * 2;
+    const bg = cssColor(d.theme.bg), fg = cssColor(d.theme.fg);
+    const bone = cssColor('var(--bone)'), ink = cssColor('var(--ink)');
+    let nameSizePx = nameSize(d.name, [20, 16.5, 13.5, 11.5, 10]) * u;
+
+    const img = new Image();
+    img.src = d.src;
+    await Promise.all([
+      img.decode(),
+      document.fonts.load(`800 ${nameSizePx}px "Shippori Mincho B1"`, d.name),
+      document.fonts.load(`italic ${9 * u}px "Instrument Serif"`, `Itadakimasu ${d.dateStr}`),
+      document.fonts.load(`${3.1 * u}px "DM Mono"`, `№ ${d.noStr} ${d.wd}`),
+    ]);
+
+    const c = document.createElement('canvas');
+    c.width = SHARE_W; c.height = SHARE_H;
+    const ctx = c.getContext('2d');
+    const spacing = (px) => { if ('letterSpacing' in ctx) ctx.letterSpacing = `${px.toFixed(2)}px`; };
+
+    // 背景：どの皿でも、色付きの縞。その上に、うっすら大きな年号
+    let x0 = 0;
+    for (const [end, color] of STRIPES) { const x1 = Math.round(SHARE_W * end / 100); ctx.fillStyle = cssColor(`var(--${color})`); ctx.fillRect(x0, 0, x1 - x0, SHARE_H); x0 = x1; }
+    ctx.fillStyle = 'rgba(21, 18, 15, 0.075)';
+    ctx.font = `italic ${SHARE_W * 0.96}px ${FONT.serif}`;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(d.y), -SHARE_W * 0.06, SHARE_H * 0.5);
+
+    // ポスター：サイトと同じ傾きで、白ふちと影をつけて置く
+    ctx.translate(SHARE_W / 2, SHARE_H / 2);
+    ctx.rotate(TILT[d.i % TILT.length] * Math.PI / 180);
+    ctx.translate(-POSTER_W / 2, -PH / 2);
+    ctx.save();
+    ctx.shadowColor = 'rgba(21, 18, 15, 0.45)'; ctx.shadowBlur = 8 * u; ctx.shadowOffsetY = 4 * u;
+    ctx.fillStyle = bone;
+    ctx.fillRect(-2 * u, -2 * u, POSTER_W + 4 * u, PH + 4 * u);
+    ctx.restore();
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, POSTER_W, PH);
+
+    // 上の段：店名と番号、その下の線
+    ctx.fillStyle = fg;
+    ctx.textBaseline = 'alphabetic';
+    const topBase = pad + 4.3 * u;
+    ctx.font = `italic ${6 * u}px ${FONT.serif}`;
+    ctx.fillText('Itadakimasu', pad, topBase);
+    ctx.font = `${3.1 * u}px ${FONT.mono}`;
+    spacing(0.31 * u);
+    ctx.textAlign = 'right';
+    ctx.fillText(`№ ${d.noStr}`, pad + inner, topBase);
+    const ruleY = pad + 8 * u;
+    ctx.fillRect(pad, ruleY, inner, Math.max(2, 0.3 * u));
+
+    // 料理名
+    ctx.textAlign = 'left';
+    ctx.font = `800 ${nameSizePx}px ${FONT.jp}`;
+    const widestPart = Math.max(...phraseParts(d.name).map((t) => ctx.measureText(t).width));
+    if (widestPart > inner) { nameSizePx *= inner / widestPart; ctx.font = `800 ${nameSizePx}px ${FONT.jp}`; } // 長い1語がはみ出すときは、文字を小さくする
+    spacing(-0.01 * nameSizePx);
+    ctx.textBaseline = 'middle';
+    const lineH = nameSizePx * 1.16;
+    const nameTop = ruleY + 0.3 * u + 4.5 * u;
+    const lines = wrapName(ctx, d.name, inner);
+    lines.forEach((t, k) => ctx.fillText(t, pad, nameTop + lineH * (k + 0.5)));
+
+    // 下の段：日付と曜日
+    const bottomBase = PH - pad - 1.7 * u;
+    ctx.textBaseline = 'alphabetic';
+    spacing(0);
+    ctx.font = `italic ${9 * u}px ${FONT.serif}`;
+    ctx.fillText(d.dateStr, pad, bottomBase);
+    ctx.font = `${3.1 * u}px ${FONT.mono}`;
+    spacing(0.31 * u);
+    ctx.textAlign = 'right';
+    ctx.fillText(d.wd, pad + inner, bottomBase);
+    spacing(0);
+
+    // 写真：名前と日付のあいだの残りを、切り抜きの形で埋める
+    const px = pad, py = nameTop + lineH * lines.length + 4.5 * u;
+    const pw = inner, ph = (PH - pad - 9 * u - 4.5 * u) - py;
+    if (ph > 0) {
+      ctx.save();
+      roundedPath(ctx, px, py, pw, ph, maskRadii(d.mask, pw, ph, u));
+      ctx.clip();
+      ctx.fillStyle = ink;
+      ctx.fillRect(px, py, pw, ph);
+      const iw = img.naturalWidth || 400, ih = img.naturalHeight || 400;
+      const scale = Math.max(pw / iw, ph / ih);
+      const sw = pw / scale, sh = ph / scale;
+      const [fx, fy] = d.pos.match(/\d+/g).map(Number);
+      ctx.drawImage(img, (iw - sw) * fx / 100, (ih - sh) * fy / 100, sw, sh, px, py, pw, ph);
+      ctx.restore();
+    }
+
+    const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.92));
+    if (!blob) throw new Error('画像をつくれませんでした');
+    return new File([blob], `itadakimasu-${d.noStr}.jpg`, { type: 'image/jpeg' });
+  }
+
+  const shareBtn = $('#modalShare');
+  const SHARE_LABEL = shareBtn.textContent;
+  const canShareFiles = () => !!(navigator.share && navigator.canShare);
+  let shareMade = { i: -1, file: null }; // いま開いている皿の画像（つくっている途中の約束ごと持つ）
+  let shareTimer = 0, shareLabelTimer = 0;
+  function posterFile(i) {
+    if (shareMade.i !== i) {
+      const made = { i, file: drawPoster(dishes[i]) };
+      made.file.catch(() => { if (shareMade === made) shareMade = { i: -1, file: null }; }); // 失敗したら、次に押したときにつくり直す
+      shareMade = made;
+    }
+    return shareMade.file;
+  }
+  // ボタンを押してから共有メニューが開くまでに間があくと、ブラウザに断られることがある。
+  // 開いて少し落ち着いたところで先につくっておき、押したらすぐ渡せるようにする
+  function prepareShare(i) {
+    clearTimeout(shareTimer);
+    shareLabel(SHARE_LABEL);
+    if (!canShareFiles()) return;
+    shareTimer = setTimeout(() => { if (current === i && modal.classList.contains('is-open')) posterFile(i).catch(() => {}); }, 900);
+  }
+  function shareLabel(text, back) {
+    clearTimeout(shareLabelTimer);
+    shareBtn.textContent = text;
+    if (back) shareLabelTimer = setTimeout(() => { shareBtn.textContent = SHARE_LABEL; }, 2600);
+  }
+  shareBtn.addEventListener('click', async () => {
+    if (current < 0 || shareBtn.disabled) return;
+    shareBtn.disabled = true;
+    shareLabel('Making…');
+    try {
+      const file = await posterFile(current);
+      if (canShareFiles() && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file] });
+          shareLabel(SHARE_LABEL);
+        } catch (err) {
+          if (err && err.name === 'NotAllowedError') shareLabel('Tap again', true); // 画像はもうできているので、次はすぐ開く
+          else if (err && err.name === 'AbortError') shareLabel(SHARE_LABEL);        // 自分で閉じた
+          else throw err;
+        }
+      } else {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(file);
+        a.download = file.name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        shareLabel('Saved ↓', true);
+      }
+    } catch (err) {
+      console.error('共有用の画像をつくれませんでした', err);
+      shareLabel('Failed', true);
+    } finally {
+      shareBtn.disabled = false;
+    }
   });
 })();
