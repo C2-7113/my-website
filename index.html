@@ -10,11 +10,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Shippori+Mincho+B1:wght@500;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=30">
+  <link rel="stylesheet" href="css/style.css?v=33">
 </head>
 <body>
 
-  <nav class="nav is-awning" aria-label="メインメニュー">
+  <nav class="nav is-hero" aria-label="メインメニュー">
     <a class="nav__logo" href="#top">Itadakimasu</a>
     <span class="nav__links">
       <a href="#archive">Archive</a>
@@ -24,13 +24,7 @@
   <main>
     <!-- ===== HERO ===== -->
     <section class="hero" id="top">
-      <!-- 店先のひさし：多色ストライプ。下の縁は波形の垂れ幕 -->
-      <div class="awning" aria-hidden="true">
-        <div class="awning__canopy"></div>
-        <div class="awning__valance"><i></i></div>
-      </div>
-
-      <!-- ひさしから吊り下げた丸い看板：右が最新の皿、左がそのひとつ前 -->
+      <!-- 上から吊り下げた丸い看板：右が最新の皿、左がそのひとつ前 -->
       <button class="sign sign--l" id="heroPlate2" type="button" data-open="1" data-cursor="View" aria-label="ひとつ前の皿を見る">
         <span class="sign__img"><img id="heroImg2" alt=""></span>
       </button>
@@ -132,7 +126,7 @@
   <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="料理の詳細" aria-hidden="true">
     <div class="modal__content" id="modalContent">
       <div class="modal__text">
-        <p class="label modal__no" id="modalNo"></p>
+        <p class="modal__no" id="modalNo"></p>
         <h2 class="modal__name" id="modalName"></h2>
         <p class="modal__date"><span id="modalDate"></span><em class="label" id="modalWd"></em></p>
       </div>
@@ -152,6 +146,6 @@
 
   <div class="cursor" aria-hidden="true"><span id="cursorLabel"></span></div>
 
-  <script src="js/main.js?v=28"></script>
+  <script src="js/main.js?v=30"></script>
 </body>
 </html>

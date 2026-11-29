@@ -182,7 +182,7 @@
     return `<button class="poster" type="button" data-open="${d.i}" data-cursor="View" aria-label="${esc(d.name)} ${d.dateStr}"
       style="--bg:${t.bg};--fg:${t.fg};--fs:${nameSize(d.name, [20, 16.5, 13.5, 11.5, 10])}cqw">
       <span class="poster__in">
-        <span class="poster__top"><span>Itadakimasu</span><span>№ ${d.noStr}</span></span>
+        <span class="poster__top"><span>Itadakimasu</span><span>No. ${d.noStr}</span></span>
         <span class="poster__name">${phrase(d.name)}</span>
         <span class="poster__photo ${d.mask}"><img src="${d.src}" alt="" loading="lazy" style="object-position:${d.pos}"></span>
         <span class="poster__bottom"><span>${d.dateStr}</span><span>${d.wd}</span></span>
@@ -285,7 +285,7 @@
   layout();
 
   const nav = $('.nav');
-  let navShown = '', navAwning = null;
+  let navShown = '', navHero = null;
   const navZones = [
     { el: $('.hero'), color: () => 'var(--bone)' },
     { el: archive, color: () => 'var(--ink)' },
@@ -310,10 +310,8 @@
     vel += ((sy - lastY) - vel) * 0.12; lastY = sy;
     smx += (mx - smx) * 0.06; smy += (my - smy) * 0.06;
 
-    // HERO：ひさしの垂れ幕がスクロールの勢いでなびく、犬が歩く
+    // HERO：犬が歩く
     if (sy < vh * 1.3) {
-      document.documentElement.style.setProperty('--flutter', `${clamp(-vel * 0.3, -7, 7).toFixed(2)}deg`);
-
       // 犬：マウスがあればそこへ、なければ気ままに行ったり来たり
       if (!reduce) {
         if (fine && pointerSeen) {
@@ -340,9 +338,9 @@
       navShown = navColor; nav.style.color = navColor;
       nav.classList.toggle('is-solid', navColor === 'var(--ink)'); // 縞の区画の上では下地を敷く
     }
-    // トップ画面ではひさしの上に重なるので、店名は看板に任せてメニューだけを小さな札で出す
-    const overAwning = archive.getBoundingClientRect().top > 30;
-    if (overAwning !== navAwning) { navAwning = overAwning; nav.classList.toggle('is-awning', overAwning); }
+    // トップ画面では写真の上に重なるので、店名は金文字に任せてメニューだけを小さな札で出す
+    const overHero = archive.getBoundingClientRect().top > 30;
+    if (overHero !== navHero) { navHero = overHero; nav.classList.toggle('is-hero', overHero); }
     // 下へ読み進めるあいだは隠し、少し戻ると出す
     if (sy < 120 || vel < -1.5) nav.classList.remove('is-hidden');
     else if (vel > 1.5) nav.classList.add('is-hidden');
@@ -391,7 +389,7 @@
     const d = dishes[i];
     modal.style.setProperty('--bg', d.theme.bg);
     modal.style.setProperty('--fg', d.theme.fg);
-    $('#modalNo').textContent = `№ ${d.noStr}`;
+    $('#modalNo').textContent = `No. ${d.noStr}`;
     const name = $('#modalName');
     name.innerHTML = phrase(d.name);
     name.style.setProperty('--fs', vw <= 760 ? `${nameSize(d.name, [18, 14, 11.5, 10, 8.6])}vw` : `${nameSize(d.name, [10, 8, 6.6, 5.6, 5])}vw`);
@@ -521,8 +519,8 @@
     await Promise.all([
       img.decode(),
       document.fonts.load(`800 ${nameSizePx}px "Shippori Mincho B1"`, d.name),
-      document.fonts.load(`italic ${9 * u}px "Instrument Serif"`, `Itadakimasu ${d.dateStr}`),
-      document.fonts.load(`${3.1 * u}px "DM Mono"`, `№ ${d.noStr} ${d.wd}`),
+      document.fonts.load(`italic ${9 * u}px "Instrument Serif"`, `Itadakimasu No. ${d.noStr} ${d.dateStr}`),
+      document.fonts.load(`${3.1 * u}px "DM Mono"`, d.wd),
     ]);
 
     const c = document.createElement('canvas');
@@ -556,10 +554,9 @@
     const topBase = pad + 4.3 * u;
     ctx.font = `italic ${6 * u}px ${FONT.serif}`;
     ctx.fillText('Itadakimasu', pad, topBase);
-    ctx.font = `${3.1 * u}px ${FONT.mono}`;
-    spacing(0.31 * u);
+    ctx.font = `italic ${5 * u}px ${FONT.serif}`; // 番号は日付と同じ書体で
     ctx.textAlign = 'right';
-    ctx.fillText(`№ ${d.noStr}`, pad + inner, topBase);
+    ctx.fillText(`No. ${d.noStr}`, pad + inner, topBase);
     const ruleY = pad + 8 * u;
     ctx.fillRect(pad, ruleY, inner, Math.max(2, 0.3 * u));
 

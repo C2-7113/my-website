@@ -94,11 +94,11 @@ ul { list-style: none; }
   transition: color 0.5s var(--ease), transform 0.6s var(--ease);
 }
 .nav.is-hidden { transform: translateY(-110%); }
-/* トップ画面（ひさしの上）：店名は看板に任せ、メニューだけを小さな黒い札で出す */
+/* トップ画面（写真の上）：店名は金文字に任せ、メニューだけを小さな黒い札で出す */
 .nav__logo { transition: opacity 0.4s var(--ease); }
-.nav.is-awning .nav__logo { opacity: 0; pointer-events: none; }
+.nav.is-hero .nav__logo { opacity: 0; pointer-events: none; }
 .nav__links { border-radius: 999px; transition: background 0.4s var(--ease), padding 0.4s var(--ease); }
-.nav.is-awning .nav__links { background: var(--ink); padding: 2px 16px; }
+.nav.is-hero .nav__links { background: var(--ink); padding: 2px 16px; }
 /* 縞の上では、メニューに生成りの下地を敷く */
 .nav::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--bone); opacity: 0; transition: opacity 0.4s var(--ease); }
 .nav.is-solid::before { opacity: 1; }
@@ -109,22 +109,18 @@ ul { list-style: none; }
 .nav__links a:hover::after { transform: scaleX(1); transform-origin: 0 50%; }
 
 /* ==========================================================================
-   HERO — フランスの料理屋さんの店先
-   上にストライプのひさし、吊り下げた丸い看板（皿）、金文字の店名
+   HERO — パリの通りの料理屋さんの店先
+   夜のテラスの写真を背景に、上から吊り下げた丸い看板（皿）、金文字の店名
    ========================================================================== */
 .hero {
   /* 画面の幅と高さの両方に合わせて伸び縮みする単位。すべての寸法をこれで決める */
   --u: min(1vw, 1.78svh);
-  --aw-canopy: calc(var(--u) * 9);
-  --aw-valance: calc(var(--u) * 3);
-  --aw: calc(var(--aw-canopy) + var(--aw-valance));
-  --aw-tile: clamp(260px, 30vw, 560px);
-  --string: calc(var(--u) * 2.5);
+  --string: calc(var(--u) * 6);   /* 画面の上端から看板までのひもの長さ */
   --sign-l: calc(var(--u) * 10.5);
   --sign-r: calc(var(--u) * 13.5);
   position: relative;
   min-height: 100svh;
-  padding: calc(var(--aw) + var(--string) + var(--sign-r) + var(--u) * 0.5) 3vw 2.6vw;
+  padding: calc(var(--string) + var(--sign-r) + var(--u) * 0.5) 3vw 2.6vw;
   background: var(--ink); color: var(--bone);
   overflow: hidden;
   display: flex; flex-direction: column;
@@ -133,8 +129,8 @@ ul { list-style: none; }
 .hero::before {
   content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background-image:
-    radial-gradient(ellipse calc(var(--u) * 20) calc(var(--u) * 5) at 50% calc(var(--aw) + var(--u) * 9.2), rgba(21, 18, 15, var(--tag-shade, 0.72)), rgba(21, 18, 15, 0)),
-    linear-gradient(rgba(21, 18, 15, 0.82), rgba(21, 18, 15, 0.5) 34%, rgba(21, 18, 15, 0.46) 62%, rgba(21, 18, 15, 0.9)),
+    radial-gradient(ellipse calc(var(--u) * 20) calc(var(--u) * 5) at 50% calc(var(--string) + var(--u) * 7.3), rgba(21, 18, 15, var(--tag-shade, 0.72)), rgba(21, 18, 15, 0)),
+    linear-gradient(rgba(21, 18, 15, 0.74), rgba(21, 18, 15, 0.5) 34%, rgba(21, 18, 15, 0.46) 62%, rgba(21, 18, 15, 0.9)),
     url("../img/hero-paris.jpg");
   background-size: cover;
   background-position: 50% 50%, 50% 50%, var(--hero-pos, 62% 58%);
@@ -143,45 +139,9 @@ ul { list-style: none; }
 }
 .is-ready .hero::before { opacity: 1; transform: none; }
 
-/* ひさし */
-.awning {
-  position: absolute; left: 0; right: 0; top: 0; z-index: 2; pointer-events: none;
-  transform: translateY(-105%);
-  transition: transform 1.4s var(--ease) 0.1s;
-}
-.is-ready .awning { transform: none; }
-.awning__canopy {
-  height: var(--aw-canopy);
-  background-image: linear-gradient(rgba(10, 8, 6, 0.5), rgba(10, 8, 6, 0) 90%), var(--stripes);
-  background-size: 100% 100%, var(--aw-tile) 100%;
-  background-position: 0 0, 50% 0;
-}
-/* 垂れ幕：上半分はまっすぐ、下半分は波形。スクロールの勢いで少しなびく */
-.awning__valance {
-  height: var(--aw-valance); margin-top: -1px;
-  transform-origin: 50% 0; transform: skewX(var(--flutter, 0deg));
-  filter: drop-shadow(0 calc(var(--u) * 0.5) calc(var(--u) * 0.7) rgba(0, 0, 0, 0.5));
-}
-.awning__valance i {
-  display: block; height: 100%;
-  background-image: linear-gradient(rgba(10, 8, 6, 0.24), rgba(10, 8, 6, 0.24)), var(--stripes);
-  background-size: 100% 100%, var(--aw-tile) 100%;
-  background-position: 0 0, 50% 0;
-  border-top: 2px solid rgba(10, 8, 6, 0.55);
-  -webkit-mask:
-    linear-gradient(#000, #000) 0 0 / 100% 46% no-repeat,
-    radial-gradient(ellipse 50% 100% at 50% 0, #000 97%, transparent 100%) 50% 100% / calc(var(--aw-tile) / 10) 55% repeat-x;
-  mask:
-    linear-gradient(#000, #000) 0 0 / 100% 46% no-repeat,
-    radial-gradient(ellipse 50% 100% at 50% 0, #000 97%, transparent 100%) 50% 100% / calc(var(--aw-tile) / 10) 55% repeat-x;
-  transform-origin: 50% 0;
-  animation: sway 5.5s ease-in-out infinite alternate;
-}
-@keyframes sway { from { transform: skewX(-1.3deg); } to { transform: skewX(1.3deg); } }
-
-/* 吊り下げた丸い看板（皿）。ひもで下がって、ゆっくり揺れる */
+/* 吊り下げた丸い看板（皿）。画面の上端からひもで下がって、ゆっくり揺れる */
 .sign {
-  position: absolute; top: calc(var(--aw) - var(--u) * 0.6); z-index: 1;
+  position: absolute; top: 0; z-index: 1;
   padding-top: var(--string);
   transform-origin: 50% 0;
   opacity: 0; transition: opacity 0.9s var(--ease) 0.9s;
@@ -212,7 +172,7 @@ ul { list-style: none; }
 }
 .hero__title .line { line-height: 1.1; padding: 0 0.1em; margin: 0 -0.1em; }
 .hero__tag {
-  position: absolute; left: 0; right: 0; top: calc(var(--aw) + var(--u) * 8.5); z-index: 2;
+  position: absolute; left: 0; right: 0; top: calc(var(--string) + var(--u) * 6.6); z-index: 2;
   display: flex; justify-content: center; align-items: center; gap: 1.2em;
   letter-spacing: 0.22em;
   text-shadow: 0 0 0.9em rgba(21, 18, 15, 0.95), 0 0 0.25em rgba(21, 18, 15, 0.9);
@@ -286,6 +246,8 @@ ul { list-style: none; }
 .poster:hover .poster__in { box-shadow: 0 0 0 1px rgba(21, 18, 15, 0.14), 0 8cqw 14cqw -4cqw rgba(21, 18, 15, 0.5); }
 .poster__top { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--f-mono); font-size: max(3.1cqw, 10px); letter-spacing: 0.1em; text-transform: uppercase; padding-bottom: 3cqw; border-bottom: 1px solid currentColor; }
 .poster__top span:first-child { font-family: var(--f-serif); font-style: italic; font-size: 6cqw; letter-spacing: 0; text-transform: none; line-height: 0.8; }
+/* 番号は日付と同じ書体で */
+.poster__top span:last-child { font-family: var(--f-serif); font-style: italic; font-size: 5cqw; letter-spacing: 0; text-transform: none; line-height: 0.8; }
 .poster__name {
   font-family: var(--f-jp); font-weight: 800; font-size: var(--fs, 14cqw); line-height: 1.16; letter-spacing: -0.01em;
   word-break: auto-phrase; text-wrap: balance;
@@ -375,6 +337,7 @@ ul { list-style: none; }
   display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: 4vw;
   padding: 90px 4vw 110px;
 }
+.modal__no { font-family: var(--f-serif); font-style: italic; font-size: clamp(22px, 2.4vw, 40px); line-height: 1; } /* 番号は日付と同じ書体で */
 .modal__name { font-family: var(--f-jp); font-weight: 800; font-size: var(--fs, 7vw); line-height: 1.16; letter-spacing: -0.01em; margin: 1.4vw 0 1.6vw; word-break: auto-phrase; }
 .modal__date { font-family: var(--f-serif); font-style: italic; font-size: clamp(36px, 7vw, 120px); line-height: 1; display: flex; align-items: center; gap: 0.3em; }
 .modal__date em { font-style: normal; padding: 0.4em 1em; border: 1px solid currentColor; border-radius: 999px; }
@@ -441,12 +404,12 @@ ul { list-style: none; }
   .modal__close { right: 4vw; top: 6px; padding: 14px 4px 8px; }
   .modal__share { left: 4vw; top: 6px; padding: 14px 4px 8px; }
 
-  .hero { --u: 2.6vw; --aw-tile: 300px; --hero-pos: 30% 55%; --tag-shade: 0; padding-left: 4vw; padding-right: 4vw; padding-bottom: 5vw; } /* 縦長の画面では、写真の縞のひさしが入る位置を切り出す */
+  .hero { --u: 2.6vw; --string: calc(var(--u) * 7); --hero-pos: 38% 55%; --tag-shade: 0; padding-left: 4vw; padding-right: 4vw; padding-bottom: 5vw; } /* 縦長の画面では、写真の縞のひさしが入る位置を切り出す */
   .hero__title { font-size: 19vw; margin: auto 0 0; } /* 1行で画面の幅いっぱいに。看板と下の段のあいだの真ん中に置く */
   .hero__title .line { line-height: 0.98; }
   .hero__tag { position: static; margin-top: 6vw; }
   .sign--l { left: 6vw; }
-  .sign--r { right: 5vw; }
+  .sign--r { right: 15vw; }   /* ひもが右上のメニューの札に重ならない位置まで寄せる */
   .hero__foot { flex-wrap: wrap; margin-top: auto; padding-top: 5vw; gap: 5vw; }
 
 
@@ -487,7 +450,7 @@ ul { list-style: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; }
-  .char, .reveal, .archive__item, .awning, .sign { transform: none; opacity: 1; }
+  .char, .reveal, .archive__item, .sign { transform: none; opacity: 1; }
   .dog { opacity: 1; }
   .modal__text > *, .modal__photo { opacity: 1; }
 }
